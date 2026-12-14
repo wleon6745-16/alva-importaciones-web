@@ -82,8 +82,8 @@ const sections = [...home.payload.sections].filter((section) => section.enabled)
                 {ctaLabel(section.secondaryCta) && <a href={ctaHref(section.secondaryCta)} class="inline-flex items-center gap-2 rounded-full border-2 border-white px-6 py-3 font-semibold text-white transition-transform hover:scale-105 hover:bg-white hover:text-primary-900">{ctaLabel(section.secondaryCta)}</a>}
               </div>
             </div>
-            <div class="relative mx-auto w-full max-w-md lg:max-w-none" data-paralaje="-0.06">
-              <div class="group relative aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-2xl sm:aspect-[5/4] lg:aspect-[4/5]" data-cortina>
+            <div class="relative mx-auto w-full max-w-md sm:max-w-none" data-paralaje="-0.06">
+              <div class="group relative aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-2xl sm:aspect-[16/9] lg:aspect-[4/5]" data-cortina>
                 {image ? <img src={image} alt={typeof section.imageAlt === "string" ? section.imageAlt : title(section)} class="media-zoom h-full w-full bg-primary-900 object-cover" loading="eager" /> : <div class="h-full w-full bg-primary-800"></div>}
                 <div class="editorial-overlay pointer-events-none absolute inset-0"></div>
               </div>
