@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ResultadosBusqueda from "../components/ResultadosBusqueda.tsx";
+import { storefrontApiUrl, storefrontChannelId } from "../lib/storefront-config";
+---
+
+<BaseLayout title="Buscar productos | Alva Importaciones" description="Busca en todo el catálogo de Alva Importaciones: muebles, uñas, maquillaje, capilares y más." path="/buscar" noindex>
+  <section class="px-6 py-14 sm:py-20">
+    <div class="mx-auto max-w-6xl">
+      <p class="text-center text-sm font-semibold uppercase tracking-[0.3em] text-primary-700">Catálogo completo</p>
+      <h1 class="mt-2 text-center font-display text-4xl text-primary-900" data-sin-movimiento>Buscar productos</h1>
+      <div class="mt-8">
+        <ResultadosBusqueda client:load apiBaseUrl={storefrontApiUrl} channelId={storefrontChannelId} />
+      </div>
+    </div>
+  </section>
+</BaseLayout>

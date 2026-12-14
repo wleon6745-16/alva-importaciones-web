@@ -1,5 +1,7 @@
 ---
 import WhatsAppCTA from "./WhatsAppCTA.astro";
+import BuscadorGlobal from "./BuscadorGlobal.tsx";
+import { storefrontApiUrl, storefrontChannelId } from "../lib/storefront-config";
 import { siteConfig } from "../lib/site-config";
 import { getNavCategories } from "../lib/nav-categories";
 
@@ -93,7 +95,10 @@ const allMobileLinks = [{ label: "Inicio", href: "/" }, ...staticLinks];
     </nav>
 
     <div class="flex items-center gap-3">
-      <WhatsAppCTA label="WhatsApp" class="hidden !px-4 !py-2 text-sm sm:inline-flex" source="header" ctaLocation="header" />
+      {/* Buscador general: en todo el catalogo, en todas las paginas. */}
+      <BuscadorGlobal client:idle apiBaseUrl={storefrontApiUrl} channelId={storefrontChannelId} />
+      {/* En celular no cabe junto al buscador y el menu: alli queda el boton flotante. */}
+      <div class="hidden sm:block"><WhatsAppCTA label="WhatsApp" class="!px-4 !py-2 text-sm" source="header" ctaLocation="header" /></div>
       <button
         id="mobile-menu-trigger"
         type="button"

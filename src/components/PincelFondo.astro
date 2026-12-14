@@ -1,0 +1,155 @@
+---
+// Decoracion del fondo al deslizar: un pincel baja por el margen derecho
+// dejando un trazo rosado (avanza con la pagina) y, en el margen izquierdo,
+// un esmalte, un labial y un polvo compacto flotan a distinto ritmo.
+// Solo en pantallas anchas, en los margenes vacios (no tapa contenido) y sin
+// capturar clics. Con "reducir movimiento" no se muestra.
+---
+
+<div class="pf-capa" aria-hidden="true">
+  <svg class="pf-trazo" viewBox="0 0 100 1000" preserveAspectRatio="none">
+    <defs>
+      <linearGradient id="pf-tinta" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f0577c" stop-opacity="0.15" />
+        <stop offset="0.5" stop-color="#e31c4d" stop-opacity="0.45" />
+        <stop offset="1" stop-color="#ce113b" stop-opacity="0.6" />
+      </linearGradient>
+    </defs>
+    <path id="pf-camino" d="M55 300 C 95 400, 15 500, 50 600 S 92 760, 48 840 S 14 930, 52 990" fill="none" stroke="url(#pf-tinta)" stroke-width="9" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+  </svg>
+
+  <!-- Pincel: dibujado vertical, con la punta abajo en (30, 258). -->
+  <svg class="pf-pincel" viewBox="0 0 60 260" width="58" height="252">
+    <defs>
+      <linearGradient id="pf-mango" x1="0" x2="1">
+        <stop offset="0" stop-color="#2a1a1d" />
+        <stop offset="0.45" stop-color="#5b2f38" />
+        <stop offset="1" stop-color="#1c1214" />
+      </linearGradient>
+      <linearGradient id="pf-metal" x1="0" x2="1">
+        <stop offset="0" stop-color="#b08d57" />
+        <stop offset="0.35" stop-color="#f3dfb4" />
+        <stop offset="0.6" stop-color="#c9a66b" />
+        <stop offset="1" stop-color="#8a6a3c" />
+      </linearGradient>
+      <linearGradient id="pf-pelo" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3b2a25" />
+        <stop offset="0.55" stop-color="#7a4a3f" />
+        <stop offset="0.8" stop-color="#e31c4d" />
+        <stop offset="1" stop-color="#f0577c" />
+      </linearGradient>
+    </defs>
+    <path d="M24 4 Q30 0 36 4 L39 150 Q30 156 21 150 Z" fill="url(#pf-mango)" />
+    <path d="M27 10 Q29 8 31 10 L32 140 L28 140 Z" fill="#fff" opacity="0.12" />
+    <rect x="19" y="148" width="22" height="46" rx="4" fill="url(#pf-metal)" />
+    <rect x="19" y="160" width="22" height="2.5" fill="#7a5a30" opacity="0.5" />
+    <rect x="19" y="180" width="22" height="2.5" fill="#7a5a30" opacity="0.5" />
+    <path d="M18 192 Q12 215 22 240 Q28 256 30 258 Q32 256 38 240 Q48 215 42 192 Z" fill="url(#pf-pelo)" />
+    <path d="M24 196 Q20 220 27 244" stroke="#fff" stroke-opacity="0.18" stroke-width="1.5" fill="none" />
+  </svg>
+
+  <!-- Margen izquierdo: esmalte, labial y polvo compacto -->
+  <svg class="pf-flota pf-esmalte" viewBox="0 0 80 130" width="66" height="107">
+    <defs>
+      <linearGradient id="pf-vidrio" x1="0" x2="1">
+        <stop offset="0" stop-color="#9c0c2e" />
+        <stop offset="0.4" stop-color="#e31c4d" />
+        <stop offset="1" stop-color="#7d0a25" />
+      </linearGradient>
+    </defs>
+    <rect x="29" y="2" width="22" height="44" rx="5" fill="#141414" />
+    <rect x="33" y="6" width="4" height="36" rx="2" fill="#fff" opacity="0.15" />
+    <rect x="25" y="44" width="30" height="10" rx="3" fill="#2a2a2a" />
+    <rect x="8" y="52" width="64" height="74" rx="16" fill="url(#pf-vidrio)" />
+    <rect x="16" y="60" width="9" height="54" rx="4.5" fill="#fff" opacity="0.28" />
+    <text x="40" y="96" text-anchor="middle" font-family="Georgia, serif" font-size="13" fill="#fff" opacity="0.85">ALVA</text>
+  </svg>
+
+  <svg class="pf-flota pf-labial" viewBox="0 0 50 140" width="40" height="112">
+    <defs>
+      <linearGradient id="pf-oro" x1="0" x2="1">
+        <stop offset="0" stop-color="#a7834c" />
+        <stop offset="0.4" stop-color="#f6e3b8" />
+        <stop offset="1" stop-color="#8f6d3d" />
+      </linearGradient>
+    </defs>
+    <path d="M14 30 L14 10 Q14 2 25 0 Q36 4 36 18 L36 30 Z" fill="#ce113b" />
+    <path d="M18 28 L18 12 Q19 7 23 5" stroke="#fff" stroke-opacity="0.35" stroke-width="2" fill="none" />
+    <rect x="11" y="28" width="28" height="24" rx="2" fill="url(#pf-oro)" />
+    <rect x="8" y="50" width="34" height="88" rx="4" fill="#141414" />
+    <rect x="13" y="56" width="5" height="76" rx="2.5" fill="#fff" opacity="0.12" />
+  </svg>
+
+  <svg class="pf-flota pf-compacto" viewBox="0 0 100 100" width="84" height="84">
+    <defs>
+      <radialGradient id="pf-polvo" cx="0.4" cy="0.35" r="0.7">
+        <stop offset="0" stop-color="#fbe1df" />
+        <stop offset="1" stop-color="#e9b8b3" />
+      </radialGradient>
+    </defs>
+    <circle cx="50" cy="50" r="46" fill="url(#pf-oro)" />
+    <circle cx="50" cy="50" r="38" fill="url(#pf-polvo)" />
+    <circle cx="50" cy="50" r="38" fill="none" stroke="#fff" stroke-opacity="0.4" />
+    <path d="M28 34 Q40 24 56 26" stroke="#fff" stroke-opacity="0.6" stroke-width="3" fill="none" stroke-linecap="round" />
+  </svg>
+</div>
+
+<style is:global>
+  .pf-capa { display: none; }
+  @media (min-width: 1360px) and (prefers-reduced-motion: no-preference) {
+    .pf-capa { display: block; position: fixed; inset: 0; z-index: 30; pointer-events: none; overflow: hidden; }
+  }
+  .pf-trazo { position: absolute; top: 0; height: 100%; width: 90px; right: calc((100vw - 72rem) / 2 - 118px); }
+  .pf-pincel { position: absolute; left: 0; top: 0; transform-origin: 30px 258px; filter: drop-shadow(0 10px 14px rgba(20, 20, 20, 0.25)); will-change: transform; }
+  .pf-flota { position: absolute; left: calc((100vw - 72rem) / 2 - 110px); filter: drop-shadow(0 12px 16px rgba(20, 20, 20, 0.22)); will-change: transform; }
+  .pf-esmalte { top: 22vh; }
+  .pf-labial { top: 58vh; left: calc((100vw - 72rem) / 2 - 80px); }
+  .pf-compacto { top: 82vh; }
+</style>
+
+<script>
+  const capa = document.querySelector<HTMLElement>(".pf-capa");
+  const camino = document.querySelector<SVGPathElement>("#pf-camino");
+  const trazo = document.querySelector<SVGSVGElement>(".pf-trazo");
+  const pincel = document.querySelector<SVGSVGElement>(".pf-pincel");
+  const flotantes = [...document.querySelectorAll<SVGSVGElement>(".pf-flota")];
+
+  if (capa && camino && trazo && pincel) {
+    const largo = camino.getTotalLength();
+    camino.style.strokeDasharray = `${largo}`;
+    let actual = 0;
+    let t0 = performance.now();
+
+    const avance = () => {
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      return max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    };
+
+    const dibujar = (ahora: number) => {
+      requestAnimationFrame(dibujar);
+      if (getComputedStyle(capa).display === "none") return;
+      actual += (avance() - actual) * 0.08;
+      const p = 0.04 + actual * 0.92;
+      camino.style.strokeDashoffset = `${largo * (1 - p)}`;
+
+      // Punta del pincel sobre el final del trazo, inclinado segun la curva.
+      const r = trazo.getBoundingClientRect();
+      const a = camino.getPointAtLength(largo * p);
+      const b = camino.getPointAtLength(Math.min(largo, largo * p + 6));
+      const ax = r.left + (a.x / 100) * r.width, ay = r.top + (a.y / 1000) * r.height;
+      const bx = r.left + (b.x / 100) * r.width, by = r.top + (b.y / 1000) * r.height;
+      const ang = (Math.atan2(by - ay, bx - ax) * 180) / Math.PI - 90;
+      const balanceo = Math.sin((ahora - t0) / 900) * 3;
+      pincel.style.transform = `translate3d(${(ax - 30).toFixed(1)}px, ${(ay - 258).toFixed(1)}px, 0) rotate(${(ang * 0.6 + 18 + balanceo).toFixed(1)}deg)`;
+
+      // Objetos del margen izquierdo: suben mas lento que la pagina y giran un poco.
+      flotantes.forEach((el, i) => {
+        const vel = [160, 260, 200][i] ?? 180;
+        const giro = [-12, 16, -8][i] ?? 0;
+        const flota = Math.sin((ahora - t0) / (1400 + i * 300) + i) * 8;
+        el.style.transform = `translate3d(0, ${(-actual * vel + flota).toFixed(1)}px, 0) rotate(${(giro + actual * giro * 2).toFixed(1)}deg)`;
+      });
+    };
+    requestAnimationFrame(dibujar);
+  }
+</script>
