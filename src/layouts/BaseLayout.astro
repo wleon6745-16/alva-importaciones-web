@@ -13,6 +13,7 @@ import WhatsAppOrigin from "../components/WhatsAppOrigin.astro";
 import OmviqaActividad from "../components/OmviqaActividad.astro";
 import ImageZoom from "../components/ImageZoom.astro";
 import ImageFallback from "../components/ImageFallback.astro";
+import Movimiento from "../components/Movimiento.astro";
 import { assistantEndpoint } from "../lib/assistant-config";
 import { whatsappLink } from "../lib/site-config";
 
@@ -89,6 +90,8 @@ const schemas = [organizationSchema(), ...structuredData];
     <ImageZoom />
     {/* Foto rota => cuadro "Foto próximamente" (ver el componente). */}
     <ImageFallback />
+    {/* Desplazamiento suave y efectos al deslizar (ver el componente). */}
+    <Movimiento />
     {/*
       Asistente de Alva (Web Channel de Omviqa). client:idle: no compite con el
       primer render ni con el LCP; el boton flotante aparece cuando el navegador

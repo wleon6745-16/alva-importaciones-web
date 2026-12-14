@@ -1,0 +1,152 @@
+---
+// Movimiento del sitio al deslizar (todas las paginas):
+//  - desplazamiento suave con inercia (Lenis), solo con raton;
+//  - titulos h2 que suben palabra por palabra al entrar en pantalla;
+//  - fotos marcadas con data-cortina que se descubren de abajo hacia arriba
+//    y se asientan (las de una misma reja entran escalonadas);
+//  - data-paralaje="0.1": se mueve a otra velocidad que la pagina.
+// Respeta "reducir movimiento" del sistema y, sin JavaScript, todo se ve.
+---
+
+<noscript>
+  <style>
+    [data-cortina] { clip-path: none !important; }
+    [data-cortina] img { transform: none !important; }
+  </style>
+</noscript>
+
+<style is:global>
+  /* Todo lo que se oculta para entrar animado SOLO se oculta con html.mv-activo,
+     que pone el script al arrancar: si el script no carga, nada queda en blanco. */
+  .mv-palabra { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.12em; margin-bottom: -0.12em; }
+  .mv-palabra > span { display: inline-block; }
+  .mv-activo .mv-palabra > span { transform: translateY(108%); transition: transform 1.15s cubic-bezier(0.16, 1, 0.3, 1); }
+  .mv-activo .mv-visible .mv-palabra > span { transform: none; }
+
+  .mv-activo [data-cortina] { clip-path: inset(100% 0 0 0); transition: clip-path 1.4s cubic-bezier(0.76, 0, 0.24, 1); }
+  .mv-activo [data-cortina] img { transform: scale(1.14); transition: transform 2.2s cubic-bezier(0.16, 1, 0.3, 1); }
+  .mv-activo [data-cortina].mv-visible { clip-path: inset(-2px -2px -2px -2px); }
+  .mv-activo [data-cortina].mv-visible img { transform: none; }
+
+  [data-paralaje] { will-change: transform; }
+
+  html.lenis, html.lenis body { height: auto; }
+  .lenis.lenis-smooth { scroll-behavior: auto !important; }
+  .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+  .lenis.lenis-stopped { overflow: hidden; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .mv-activo .mv-palabra > span, .mv-activo [data-cortina], .mv-activo [data-cortina] img { transition: none; transform: none; clip-path: none; }
+  }
+</style>
+
+<script>
+  import Lenis from "lenis";
+
+  const sinMovimiento = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!sinMovimiento) document.documentElement.classList.add("mv-activo");
+
+  // 1. Desplazamiento suave: solo con raton y sin "reducir movimiento".
+  //    Las cajas con su propio scroll (chat del asistente, cotizacion, menus)
+  //    siguen con su scroll normal.
+  if (!sinMovimiento && window.matchMedia("(pointer: fine)").matches) {
+    const lenis = new Lenis({
+      duration: 1.25,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      wheelMultiplier: 0.9,
+      anchors: true,
+      prevent: (nodo: HTMLElement) =>
+        Boolean(nodo.closest?.("[data-lenis-prevent], [role='dialog'], dialog, .overflow-y-auto, .overflow-auto, .overflow-y-scroll")),
+    });
+    const paso = (t: number) => {
+      lenis.raf(t);
+      requestAnimationFrame(paso);
+    };
+    requestAnimationFrame(paso);
+  }
+
+  // 2. Titulos que suben palabra por palabra (solo h2 de texto plano).
+  const titulos = [...document.querySelectorAll<HTMLElement>("main h2:not([data-sin-movimiento])")].filter(
+    // Los de islas de React no: React re-pinta su DOM y no debe encontrarlo cambiado.
+    (h) => !h.closest("astro-island") && h.children.length === 0 && (h.textContent ?? "").trim().length > 0,
+  );
+  if (!sinMovimiento) {
+    for (const h of titulos) {
+      const palabras = (h.textContent ?? "").trim().split(/\s+/);
+      h.setAttribute("aria-label", palabras.join(" "));
+      h.textContent = "";
+      palabras.forEach((p, i) => {
+        const caja = document.createElement("span");
+        caja.className = "mv-palabra";
+        caja.setAttribute("aria-hidden", "true");
+        const dentro = document.createElement("span");
+        dentro.textContent = p + (i < palabras.length - 1 ? " " : "");
+        dentro.style.transitionDelay = `${i * 55}ms`;
+        caja.appendChild(dentro);
+        h.appendChild(caja);
+      });
+    }
+  }
+
+  // 3. Fotos con cortina: las de una misma reja entran escalonadas.
+  const cortinas = [...document.querySelectorAll<HTMLElement>("[data-cortina]")];
+  for (const el of cortinas) {
+    const hermanos = el.parentElement ? [...el.parentElement.children].filter((n) => n.hasAttribute("data-cortina")) : [];
+    const i = hermanos.indexOf(el);
+    if (i > 0) el.style.transitionDelay = `${Math.min(i, 6) * 90}ms`;
+  }
+
+  // Revela al entrar en pantalla. Respaldo por posicion: en algunos celulares
+  // el observador no avisa y las fotos quedarian en blanco.
+  const pendientes = new Set<HTMLElement>([...titulos, ...cortinas]);
+  const revelar = (el: HTMLElement) => {
+    el.classList.add("mv-visible");
+    pendientes.delete(el);
+  };
+  if (sinMovimiento) pendientes.forEach(revelar);
+  const io =
+    "IntersectionObserver" in window
+      ? new IntersectionObserver(
+          (entradas) => entradas.forEach((e) => e.isIntersecting && (revelar(e.target as HTMLElement), io?.unobserve(e.target))),
+          { rootMargin: "0px 0px -8% 0px", threshold: 0.05 },
+        )
+      : null;
+  pendientes.forEach((el) => io?.observe(el));
+  let pedido = 0;
+  const revisar = () => {
+    pedido = 0;
+    const alto = window.innerHeight;
+    pendientes.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.top < alto * 0.95) revelar(el); // tambien lo que quedo arriba al bajar rapido
+    });
+  };
+  const pedir = () => { if (!pedido) pedido = requestAnimationFrame(revisar); };
+  window.addEventListener("scroll", pedir, { passive: true });
+  window.addEventListener("resize", pedir);
+  revisar();
+  window.setTimeout(revisar, 400);
+  window.setTimeout(revisar, 1500);
+  // Volver con "atras" (pagina restaurada de la cache): revisar otra vez.
+  window.addEventListener("pageshow", revisar);
+
+  // 4. Paralaje.
+  const paralajes = [...document.querySelectorAll<HTMLElement>("[data-paralaje]")];
+  if (!sinMovimiento && paralajes.length) {
+    let id = 0;
+    const mover = () => {
+      id = 0;
+      const alto = window.innerHeight;
+      for (const el of paralajes) {
+        const v = Number(el.dataset.paralaje) || 0.1;
+        const r = (el.parentElement ?? el).getBoundingClientRect();
+        const centro = r.top + r.height / 2 - alto / 2;
+        el.style.transform = `translate3d(0, ${(-centro * v).toFixed(1)}px, 0)`;
+      }
+    };
+    const pedirP = () => { if (!id) id = requestAnimationFrame(mover); };
+    mover();
+    window.addEventListener("scroll", pedirP, { passive: true });
+    window.addEventListener("resize", pedirP);
+  }
+</script>

@@ -82,8 +82,8 @@ const sections = [...home.payload.sections].filter((section) => section.enabled)
                 {ctaLabel(section.secondaryCta) && <a href={ctaHref(section.secondaryCta)} class="inline-flex items-center gap-2 rounded-full border-2 border-white px-6 py-3 font-semibold text-white transition-transform hover:scale-105 hover:bg-white hover:text-primary-900">{ctaLabel(section.secondaryCta)}</a>}
               </div>
             </div>
-            <div class="relative mx-auto w-full max-w-md lg:max-w-none">
-              <div class="group relative aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-2xl sm:aspect-[5/4] lg:aspect-[4/5]">
+            <div class="relative mx-auto w-full max-w-md lg:max-w-none" data-paralaje="-0.06">
+              <div class="group relative aspect-[4/3] overflow-hidden rounded-[1.75rem] shadow-2xl sm:aspect-[5/4] lg:aspect-[4/5]" data-cortina>
                 {image ? <img src={image} alt={typeof section.imageAlt === "string" ? section.imageAlt : title(section)} class="media-zoom h-full w-full bg-primary-900 object-cover" loading="eager" /> : <div class="h-full w-full bg-primary-800"></div>}
                 <div class="editorial-overlay pointer-events-none absolute inset-0"></div>
               </div>
@@ -105,7 +105,7 @@ const sections = [...home.payload.sections].filter((section) => section.enabled)
               {categorySlugs.map((slug) => {
                 const category = categoriesBySlug.get(slug);
                 return category ? (
-                  <a href={`/productos/${category.slug}`} class="group relative flex aspect-[4/3] overflow-hidden rounded-3xl bg-primary-900 shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl">
+                  <a data-cortina href={`/productos/${category.slug}`} class="group relative flex aspect-[4/3] overflow-hidden rounded-3xl bg-primary-900 shadow-lg transition-transform duration-300 hover:-translate-y-1 hover:shadow-2xl">
                     {category.imageUrl && <img src={category.imageUrl} alt={category.label} class="media-zoom absolute inset-0 h-full w-full object-cover" loading="lazy" />}
                     <div class="editorial-overlay pointer-events-none absolute inset-0"></div>
                     <div class="relative mt-auto flex flex-col gap-1 p-6 text-white">
@@ -148,7 +148,7 @@ const sections = [...home.payload.sections].filter((section) => section.enabled)
               {productIds.map((id) => {
                 const product = productsById.get(id);
                 return product ? (
-                  <div class="glass-card group overflow-hidden rounded-2xl shadow-md transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl">
+                  <div data-cortina class="glass-card group overflow-hidden rounded-2xl shadow-md transition-transform duration-300 hover:-translate-y-1 hover:shadow-xl">
                     <a href={`/productos/${product.category?.slug ?? "catalogo"}/${product.slug}/`} class="block">
                       <div class="aspect-square overflow-hidden bg-white">
                         {product.imageUrl && <img src={product.imageUrl} alt={product.name} class="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105" loading="lazy" />}

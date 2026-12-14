@@ -26,8 +26,8 @@ const Tag = as;
 <style>
   .reveal-on-scroll {
     opacity: 0;
-    transform: translateY(14px);
-    transition: opacity 0.5s ease-out, transform 0.5s ease-out;
+    transform: translateY(48px);
+    transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
     /* LO QUE NO SE VE, NO SE PULSA.
        Mientras la seccion esta transparente sigue ocupando su sitio y sus
        enlaces siguen respondiendo: una de estas secciones lleva 97. Si por lo
@@ -70,5 +70,25 @@ const Tag = as;
     { rootMargin: "0px 0px 400px 0px", threshold: 0 },
   );
 
-  document.querySelectorAll(".reveal-on-scroll").forEach((el) => observer.observe(el));
+  const todas = [...document.querySelectorAll<HTMLElement>(".reveal-on-scroll")];
+  todas.forEach((el) => observer.observe(el));
+
+  // Respaldo por posicion: si el observador no avisa (algunos celulares, pagina
+  // restaurada de la cache) la seccion no se queda en blanco.
+  let pedido = 0;
+  const revisar = () => {
+    pedido = 0;
+    for (const el of todas) {
+      if (el.classList.contains("is-visible")) continue;
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight + 200) el.classList.add("is-visible"); // tambien lo que quedo arriba
+    }
+  };
+  const pedir = () => { if (!pedido) pedido = requestAnimationFrame(revisar); };
+  window.addEventListener("scroll", pedir, { passive: true });
+  window.addEventListener("resize", pedir);
+  window.addEventListener("pageshow", revisar);
+  revisar();
+  window.setTimeout(revisar, 500);
+  window.setTimeout(revisar, 1500);
 </script>
