@@ -76,8 +76,17 @@ export function canonicalPath(path: string): string {
   return path.endsWith("/") ? path : `${path}/`;
 }
 
-// Número de la Matriz usado como WhatsApp principal para los CTA generales del sitio.
-export const primaryWhatsappNumber = siteConfig.locations[0].whatsappNumber;
+// WhatsApp principal para los CTA generales del sitio (cabecera, botón flotante, fichas, cotización,
+// asistente). Desde 16-dic-2026 es el de la Sucursal (0963976590), por pedido del negocio; hasta entonces
+// era el de la Matriz. Desde 24-dic-2026 también los botones de /locales y /contacto: ningún enlace de WhatsApp
+// va a la Matriz. Su número queda solo como teléfono del local en los datos estructurados.
+export const primaryWhatsappBranch = "sucursal";
+export const primaryWhatsappNumber = siteConfig.locations.find((l) => l.slug === primaryWhatsappBranch)!.whatsappNumber;
+
+/** Local al que pertenece un número de WhatsApp (para la analítica de clics). */
+export function branchForWhatsappNumber(number: string = primaryWhatsappNumber): string {
+  return siteConfig.locations.find((l) => l.whatsappNumber === number)?.slug ?? primaryWhatsappBranch;
+}
 
 export function whatsappLink(message = siteConfig.whatsappMessage, number = primaryWhatsappNumber) {
   const text = encodeURIComponent(message);

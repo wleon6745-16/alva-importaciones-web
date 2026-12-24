@@ -37,16 +37,27 @@ const { id, category } = Astro.params;
 // mostrar como disponible algo que no está en físico. Agotado se sigue
 // mostrando (con su etiqueta) pero no se puede añadir a la cotización; si no
 // se pudo confirmar ("unknown"), no se afirma nada y se pregunta por WhatsApp.
-const [product, availability] = id
+const [result, availability] = id
   ? await Promise.all([getStorefrontProduct(id), getStorefrontAvailability(id)])
-  : [null, "unknown" as const];
+  : [{ kind: "not_found" as const }, "unknown" as const];
+const product = result.kind === "ok" ? result.product : null;
+// Omviqa no respondió (cupo agotado, caída, tiempo): la ficha puede existir. Se responde 503 con
+// Retry-After para que Google reintente en vez de borrarla del índice, y el visitante ve un aviso
+// de "intenta de nuevo", no un "ya no está disponible" falso.
+const noDisponibleAhora = result.kind === "unavailable";
 const agotado = availability === "out_of_stock";
 
 // No se puede usar Astro.rewrite("/404") desde una ruta on-demand hacia una
 // pagina prerenderizada (404.astro se compila a HTML estatico en el build,
 // asi que el worker no puede "pedirsela" en runtime -- Astro lo rechaza).
 // Se marca el status 404 y se renderiza un fallback propio mas abajo.
-if (!product) Astro.response.status = 404;
+if (noDisponibleAhora) {
+  Astro.response.status = 503;
+  Astro.response.headers.set("Retry-After", "120");
+  Astro.response.headers.set("Cache-Control", "no-store");
+} else if (!product) {
+  Astro.response.status = 404;
+}
 
 const categoryMeta = categories.find((c) => c.slug === (product?.category?.slug ?? category));
 const categoryLabel = product?.category?.label ?? categoryMeta?.label ?? category;
@@ -129,16 +140,30 @@ const structuredData = product
 ---
 
 <BaseLayout
-  title={product ? `${product.name}${product.brand ? ` — ${product.brand}` : ""}` : "Producto no encontrado"}
+  title={product ? `${product.name}${product.brand ? ` — ${product.brand}` : ""}` : noDisponibleAhora ? "Cargando producto" : "Producto no encontrado"}
   description={
     product
       ? shorten(plain, 155) || `${product.name} en Alva Importaciones, Portoviejo. Consulta precio y disponibilidad por WhatsApp.`
       : "Este producto ya no está disponible. Consulta el catálogo completo de Alva Importaciones."
   }
   path={Astro.url.pathname}
+  noindex={!product}
   structuredData={structuredData}
 >
-  {!product && (
+  {noDisponibleAhora && (
+    <section class="px-6 py-24 text-center">
+      <h1 class="text-display-md text-primary-900">No pudimos cargar este producto</h1>
+      <p class="mx-auto mt-4 max-w-xl text-ink-muted">Hay muchas consultas en este momento. Recarga la página en unos segundos o escríbenos por WhatsApp.</p>
+      <div class="mt-8 flex flex-wrap justify-center gap-4">
+        <a href={Astro.url.pathname} class="inline-flex items-center gap-2 rounded-full bg-primary-800 px-6 py-3 font-semibold text-white transition-transform hover:scale-105 hover:bg-primary-700">
+          Volver a intentar
+        </a>
+        <WhatsAppCTA label="Consultar por WhatsApp" source="product" pageType="product_unavailable" ctaLocation="fallback" />
+      </div>
+    </section>
+  )}
+
+  {!product && !noDisponibleAhora && (
     <section class="px-6 py-24 text-center">
       <p class="text-sm font-semibold uppercase tracking-[0.3em] text-primary-700">Producto no encontrado</p>
       <h1 class="text-display-md mt-4 text-primary-900">Este producto ya no está disponible</h1>

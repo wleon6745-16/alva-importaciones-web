@@ -1,5 +1,5 @@
 ---
-import { siteConfig, whatsappLink } from "../lib/site-config";
+import { branchForWhatsappNumber, whatsappLink } from "../lib/site-config";
 
 interface Props {
   label?: string;
@@ -35,7 +35,7 @@ const {
   productId,
   productName,
   category,
-  branch = number && number !== siteConfig.locations[0].whatsappNumber ? "sucursal" : "matriz",
+  branch = branchForWhatsappNumber(number),
   source,
   pageType,
   ctaLocation,

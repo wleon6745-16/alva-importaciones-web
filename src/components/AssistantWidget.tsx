@@ -528,9 +528,31 @@ export default function AssistantWidget({ endpoint, whatsappUrl }: Props) {
     if (cotizacion && /^C-\d{1,6}$/.test(cotizacion)) {
       const url = new URL(location.href);
       url.searchParams.delete("cotizacion");
+      // El enlace trae la llave de la cotizacion en el fragmento (#t=...). Con ella se cargan los
+      // productos en ESTA conversacion: la gente abre la cotizacion en otro navegador o se la reenvian,
+      // y antes el asistente le pedia escribir la lista otra vez.
+      const token = /^#t=([A-Za-z0-9_-]{20,40})$/.exec(url.hash)?.[1];
+      if (token) url.hash = "";
       history.replaceState(history.state, "", url.toString());
       openPanel("cotizacion");
-      window.setTimeout(() => void sendRef.current?.(`Quiero la proforma de mi cotización ${cotizacion}`), 400);
+      window.setTimeout(async () => {
+        if (token) {
+          if (!store.current) store.current = loadStored();
+          setSending(true);
+          try {
+            await fetch(endpoint.replace(/\/chat$/, "/cotizacion"), {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ visitorId: store.current.visitorId, token }),
+              signal: AbortSignal.timeout(30_000),
+            });
+          } catch {
+            // Sin la carga, el asistente sigue con lo que haya en el carrito.
+          }
+          setSending(false);
+        }
+        void sendRef.current?.(`Quiero la proforma de mi cotización ${cotizacion}`);
+      }, 400);
     }
     if (w2.__alvaPendingQuote) {
       sendQuote(w2.__alvaPendingQuote);
@@ -539,7 +561,7 @@ export default function AssistantWidget({ endpoint, whatsappUrl }: Props) {
       openPanel("cta");
     }
     return () => window.removeEventListener("alva:open-assistant", handler);
-  }, [openPanel]);
+  }, [openPanel, endpoint]);
 
   useEffect(() => {
     if (!open) return;

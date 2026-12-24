@@ -42,7 +42,7 @@ const locations = [...collection.items]
                 </a>
               )}
               <div class="mt-2 flex flex-wrap gap-3">
-                {location.whatsappNumber && <WhatsAppCTA label={`WhatsApp ${location.name}`} number={location.whatsappNumber} class="!px-4 !py-2 text-sm" branch={location.slug} source="location" pageType="location" />}
+                <WhatsAppCTA label="Escríbenos por WhatsApp" class="!px-4 !py-2 text-sm" source="location" pageType="location" />
               </div>
             </div>
           </div>
