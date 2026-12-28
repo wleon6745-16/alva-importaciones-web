@@ -10,6 +10,7 @@ import FaqSection from "../components/FaqSection.astro";
 import { courseSchema, breadcrumbSchema } from "../lib/structured-data";
 import { courseFaqs, businessFaqs } from "../lib/faq";
 import cursoImage from "../assets/products/hero/cat-curso.jpeg";
+import { cursoPestanas } from "../lib/curso-pestanas";
 
 const breadcrumbs = breadcrumbSchema([
   { name: "Inicio", path: "/" },
@@ -235,5 +236,20 @@ const duracion = highlight("Duración");
     </SectionReveal>
   </>
   )}
+  <SectionReveal as="section" class="section-y bg-blush-50 px-6">
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="text-sm font-semibold uppercase tracking-[0.3em] text-primary-700">Nuevo · ALVA Academia</p>
+      <h2 class="mt-2 font-display text-3xl text-primary-900">Curso de pestañas: inicia en enero</h2>
+      <p class="mx-auto mt-4 max-w-xl text-ink-muted">
+        Inscripciones abiertas, cupos limitados. Presencial en Portoviejo, bajo la misma modalidad del curso de uñas.
+      </p>
+      <a
+        href={cursoPestanas.path}
+        class="mt-6 inline-flex rounded-full bg-primary-800 px-6 py-3 font-semibold text-white hover:bg-primary-700"
+      >
+        Ver el curso de pestañas →
+      </a>
+    </div>
+  </SectionReveal>
   <FaqSection items={faqs} />
 </BaseLayout>

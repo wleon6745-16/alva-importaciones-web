@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import QuoteButton from "./QuoteButton";
+import { useBranchAvailability } from "../lib/useBranchAvailability";
 import { whatsappLink } from "../lib/site-config";
 import { productInquiryMessage } from "../lib/whatsapp-context";
 import { useShowPrices } from "../lib/use-price-visibility";
@@ -63,6 +64,7 @@ export default function CatalogExplorer({
   // cambia marca/búsqueda de verdad (ver el effect de abajo, que se salta el
   // montaje inicial con isFirstRender).
   const [items, setItems] = useState<StorefrontProduct[]>(initialItems);
+  const enSucursal = useBranchAvailability(apiBaseUrl && channelId ? base : "", items.map((i) => i.publicProductId));
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [loading, setLoading] = useState(false);
@@ -215,6 +217,7 @@ export default function CatalogExplorer({
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((item) => {
           const detailHref = `/productos/${categorySlug}/p/${item.publicProductId}/${item.slug}`;
+          const disponible = enSucursal.has(item.publicProductId);
           return (
             <div key={item.publicProductId} className="group glass-card flex flex-col overflow-hidden rounded-2xl shadow-md">
               <a href={detailHref} className="flex aspect-square items-center justify-center overflow-hidden bg-white">
@@ -262,9 +265,9 @@ export default function CatalogExplorer({
                   data-track-product-name={item.name}
                   data-track-category={categorySlug}
                 >
-                  Consultar
+                  {disponible ? "Consultar" : "Cotizar precio"}
                 </a>
-                <QuoteButton id={item.publicProductId} code={item.code} name={item.name} source="catalog" />
+                {disponible && <QuoteButton id={item.publicProductId} code={item.code} name={item.name} source="catalog" />}
               </div>
             </div>
           );

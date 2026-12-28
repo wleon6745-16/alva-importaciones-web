@@ -189,7 +189,6 @@ export function storefrontProductSchema(
       price: product.publicPrice,
       // Solo con existencias confirmadas en vivo; si no se sabe, no se declara.
       ...(availability === "in_stock" && { availability: "https://schema.org/InStock" }),
-      ...(availability === "out_of_stock" && { availability: "https://schema.org/OutOfStock" }),
       seller: {
         "@type": "Organization",
         name: siteConfig.name,

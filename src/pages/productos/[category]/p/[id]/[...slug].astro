@@ -33,10 +33,10 @@ import { storefrontBaseUrl } from "../../../../../lib/storefront-config";
 
 const { id, category } = Astro.params;
 
-// Existencias en vivo, en paralelo con la ficha. Regla del negocio: nunca
-// mostrar como disponible algo que no está en físico. Agotado se sigue
-// mostrando (con su etiqueta) pero no se puede añadir a la cotización; si no
-// se pudo confirmar ("unknown"), no se afirma nada y se pregunta por WhatsApp.
+// Disponibilidad en la SUCURSAL, en vivo y en paralelo con la ficha. Regla del
+// negocio: solo se muestra "Disponible" (y se deja agregar a la cotización) lo
+// que Omviqa confirma en la sucursal. Todo lo demás -- no hay, sin respuesta --
+// solo ofrece "Cotizar precio" por WhatsApp; nunca se dice "agotado".
 const [result, availability] = id
   ? await Promise.all([getStorefrontProduct(id), getStorefrontAvailability(id)])
   : [{ kind: "not_found" as const }, "unknown" as const];
@@ -45,7 +45,7 @@ const product = result.kind === "ok" ? result.product : null;
 // Retry-After para que Google reintente en vez de borrarla del índice, y el visitante ve un aviso
 // de "intenta de nuevo", no un "ya no está disponible" falso.
 const noDisponibleAhora = result.kind === "unavailable";
-const agotado = availability === "out_of_stock";
+const enSucursal = availability === "in_stock";
 
 // No se puede usar Astro.rewrite("/404") desde una ruta on-demand hacia una
 // pagina prerenderizada (404.astro se compila a HTML estatico en el build,
@@ -86,7 +86,7 @@ const primeraSeccion = parsed.sections[0]?.items.map((i) => (i.label ? `${i.labe
 const resumen = shorten(parsed.summary || primeraSeccion || plain, 280);
 const hayMas = plain.length > resumen.length + 20;
 const whatsappMessage = product
-  ? productInquiryMessage({ name: product.name, code: product.code, brand: product.brand, categoryLabel, path: Astro.url.pathname, agotado })
+  ? productInquiryMessage({ name: product.name, code: product.code, brand: product.brand, categoryLabel, path: Astro.url.pathname })
   : "";
 
 const faqs = product
@@ -100,9 +100,7 @@ const faqs = product
       },
       {
         question: `¿Alva Importaciones tiene stock de ${product.name} en Portoviejo?`,
-        answer: agotado
-          ? `En este momento está agotado. Escríbenos por WhatsApp${product.code ? ` con el código ${product.code}` : ""} y te avisamos cuándo vuelve o te recomendamos una alternativa.`
-          : `La disponibilidad cambia según el inventario real. Escríbenos por WhatsApp con el nombre${product.code ? ` o el código ${product.code}` : ""} y te confirmamos el stock al instante.`,
+        answer: `La disponibilidad cambia según el inventario real. Escríbenos por WhatsApp con el nombre${product.code ? ` o el código ${product.code}` : ""} y te confirmamos el stock al instante.`,
       },
       {
         question: `¿Cómo comprar ${product.name}?`,
@@ -206,13 +204,7 @@ const structuredData = product
         {availability === "in_stock" && (
           <p class="stock-pill stock-in" data-disponibilidad="in_stock">
             <span class="stock-dot" aria-hidden="true"></span>
-            Disponible
-          </p>
-        )}
-        {agotado && (
-          <p class="stock-pill stock-out" data-disponibilidad="out_of_stock">
-            <span class="stock-dot" aria-hidden="true"></span>
-            Agotado por ahora
+            Disponible en sucursal
           </p>
         )}
         {product.brand && <p class="text-sm text-ink-muted">Marca: {product.brand}</p>}
@@ -223,12 +215,9 @@ const structuredData = product
             Ver ingredientes, modo de uso y características ↓
           </a>
         )}
-        {agotado && (
-          <p class="text-sm text-ink-muted">Escríbenos y te avisamos cuando vuelva, o te recomendamos una alternativa similar.</p>
-        )}
         <div class="mt-2 flex flex-wrap items-center gap-4">
           <WhatsAppCTA
-            label={agotado ? "Preguntar por reposición" : "Consultar por WhatsApp"}
+            label={enSucursal ? "Consultar por WhatsApp" : "Cotizar precio por WhatsApp"}
             pulse
             message={whatsappMessage}
             productId={product.publicProductId}
@@ -238,7 +227,7 @@ const structuredData = product
             pageType="product"
             ctaLocation="detail"
           />
-          {!agotado && (
+          {enSucursal && (
             <QuoteButton client:idle variant="detail" id={product.publicProductId} code={product.code} name={product.name} source="detail" />
           )}
         </div>
@@ -326,9 +315,5 @@ const structuredData = product
   .stock-in {
     background: #e7f6ec;
     color: #17663a;
-  }
-  .stock-out {
-    background: var(--color-blush-100);
-    color: var(--color-ink-muted);
   }
 </style>

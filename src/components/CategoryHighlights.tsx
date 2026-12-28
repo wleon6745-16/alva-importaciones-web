@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import QuoteButton from "./QuoteButton";
+import { useBranchAvailability } from "../lib/useBranchAvailability";
 import { whatsappLink } from "../lib/site-config";
 import { productInquiryMessage } from "../lib/whatsapp-context";
 import { useShowPrices } from "../lib/use-price-visibility";
@@ -61,6 +62,7 @@ export default function CategoryHighlights({ apiBaseUrl, categorySlug, categoryL
   }, [apiBaseUrl, categorySlug, limit]);
 
   const conFoto = items.filter((i) => i.imageUrl);
+  const enSucursal = useBranchAvailability(apiBaseUrl, conFoto.map((i) => i.publicProductId));
   if (conFoto.length === 0) return null;
 
   return (
@@ -73,6 +75,7 @@ export default function CategoryHighlights({ apiBaseUrl, categorySlug, categoryL
         <ul className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {conFoto.map((item) => {
             const detailHref = `/productos/${categorySlug}/p/${item.publicProductId}/${item.slug}`;
+            const disponible = enSucursal.has(item.publicProductId);
             return (
               <li key={item.publicProductId} className="glass-card group flex flex-col overflow-hidden rounded-2xl shadow-md">
                 <a href={detailHref} className="block aspect-[4/5] overflow-hidden bg-white">
@@ -97,9 +100,9 @@ export default function CategoryHighlights({ apiBaseUrl, categorySlug, categoryL
                     rel="noopener"
                     className="mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-primary-800 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-700"
                   >
-                    Consultar
+                    {disponible ? "Consultar" : "Cotizar precio"}
                   </a>
-                  <QuoteButton id={item.publicProductId} code={item.code ?? null} name={item.name} source="highlights" />
+                  {disponible && <QuoteButton id={item.publicProductId} code={item.code ?? null} name={item.name} source="highlights" />}
                 </div>
               </li>
             );

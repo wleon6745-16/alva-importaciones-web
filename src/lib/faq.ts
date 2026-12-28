@@ -23,7 +23,7 @@ export function businessFaqs(): Faq[] {
     {
       question: "¿Qué vende Alva Importaciones?",
       answer:
-        "Muebles para salón de belleza (camillas, sillones de peluquería y barbería, butacas y mesas de trabajo), insumos de uñas, productos capilares y maquillaje. También dicta un curso profesional de uñas en Portoviejo.",
+        "Muebles para salón de belleza (camillas, sillones de peluquería y barbería, butacas y mesas de trabajo), insumos de uñas, productos capilares y maquillaje. También dicta, en ALVA Academia, un curso profesional de uñas en Portoviejo y un curso de pestañas que inicia en enero de 2027.",
     },
     {
       question: "¿Dónde están los locales de Alva Importaciones en Portoviejo?",

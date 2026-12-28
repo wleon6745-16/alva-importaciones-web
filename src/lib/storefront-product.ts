@@ -56,20 +56,21 @@ export async function getStorefrontProduct(id: string): Promise<StorefrontProduc
 }
 
 /**
- * Existencias reales en este momento, consultadas por Omviqa al sistema de
- * inventario. Solo el estado: "unknown" cuando no se pudo confirmar, y
- * entonces la página no dice ni disponible ni agotado.
+ * Si el producto esta en la SUCURSAL ahora mismo, segun Omviqa (inventario del
+ * contribuyente actual). Solo se afirma "in_stock"; todo lo demas -- no hay,
+ * saldo negativo, sin respuesta o API anterior -- es "unknown" y la pagina solo
+ * ofrece "Cotizar precio". Nunca se dice "agotado".
  */
-export type StorefrontAvailability = "in_stock" | "out_of_stock" | "unknown";
+export type StorefrontAvailability = "in_stock" | "unknown";
 
 export async function getStorefrontAvailability(id: string): Promise<StorefrontAvailability> {
   const base = storefrontBaseUrl();
   if (!base) return "unknown";
   try {
-    const res = await fetch(`${base}/products/${id}/availability`, { signal: AbortSignal.timeout(5000) });
+    const res = await fetch(`${base}/availability?ids=${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(5000) });
     if (!res.ok) return "unknown";
-    const data = (await res.json()) as { availability?: string };
-    return data.availability === "in_stock" || data.availability === "out_of_stock" ? data.availability : "unknown";
+    const data = (await res.json()) as { items?: Record<string, string> };
+    return data.items?.[id] === "in_stock" ? "in_stock" : "unknown";
   } catch {
     return "unknown";
   }
