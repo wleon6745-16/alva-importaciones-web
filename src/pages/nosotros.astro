@@ -8,6 +8,7 @@ import { editorialAssetUrl, getOmviqaEditorial, type OmviqaPage } from "../lib/o
 import nailsImage from "../assets/products/unas/nails-2.jpg";
 import cursoImage from "../assets/products/hero/cat-curso.jpeg";
 import { cursoPestanas } from "../lib/curso-pestanas";
+import VideoCard from "../components/VideoCard.astro";
 
 // Publicaciones reales del Instagram oficial. Se enlazan (no se incrustan) para no cargar scripts de terceros.
 const categorias = [
@@ -17,24 +18,40 @@ const categorias = [
   { label: "Maquillaje", href: "/productos/maquillaje" },
   { label: "Cuidado de la piel", href: "/productos/facial" },
 ];
-const instagramDestacados = [
+const instagramDestacados: {
+  title: string;
+  text: string;
+  cta: string;
+  href: string;
+  image?: ImageMetadata;
+  imageAlt?: string;
+  poster?: string;
+  label?: string;
+}[] = [
   {
     title: "Conoce nuestra sucursal",
     text: "Una nueva experiencia de belleza te espera en la Calle 9 de Octubre, en Portoviejo.",
     cta: "Ver el video",
     href: "https://www.instagram.com/alvaimportaciones/reel/DQZt4NHj10-/",
+    poster: "Nuestra sucursal en Portoviejo",
+    label: "Video",
   },
   {
     title: "Curso de pestañas: inscripciones abiertas",
     text: "Así presentamos el nuevo curso de ALVA Academia, que inicia en enero.",
     cta: "Ver el video",
     href: cursoPestanas.reelUrl,
+    poster: "Curso de pestañas · Enero 2027",
+    label: "Video",
   },
   {
     title: "Así enseñamos en ALVA Academia",
     text: "El trabajo de nuestras alumnas en su examen final del curso de uñas.",
     cta: "Ver la publicación",
     href: "https://www.instagram.com/alvaimportaciones/p/C5ycD_IOrOy/",
+    image: cursoImage,
+    imageAlt: "Alumnas del curso de uñas de ALVA Academia en Portoviejo",
+    label: "Publicación",
   },
 ];
 
@@ -172,19 +189,16 @@ const pageImage = page ? editorialAssetUrl(page, pageCollection?.assets ?? {}) :
       <div class="mt-10 grid gap-6 sm:grid-cols-3">
         {
           instagramDestacados.map((p) => (
-            <a
+            <VideoCard
               href={p.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="border border-blush-100 bg-white shadow-sm flex flex-col rounded-2xl p-6 transition hover:-translate-y-1 hover:shadow-lg"
-            >
-              <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary-800/10 text-primary-800" aria-hidden="true">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-              </span>
-              <p class="mt-4 font-display text-lg text-primary-900">{p.title}</p>
-              <p class="mt-2 flex-1 text-sm text-ink-muted">{p.text}</p>
-              <p class="mt-4 text-sm font-semibold text-primary-700">{p.cta} →</p>
-            </a>
+              title={p.title}
+              text={p.text}
+              cta={p.cta}
+              image={p.image}
+              imageAlt={p.imageAlt}
+              poster={p.poster}
+              label={p.label}
+            />
           ))
         }
       </div>

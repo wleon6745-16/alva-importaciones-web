@@ -72,7 +72,8 @@ export default function CategoryHighlights({ apiBaseUrl, categorySlug, categoryL
 
   const conFoto = items.filter((i) => i.imageUrl);
   const enSucursal = useBranchAvailability(apiBaseUrl, conFoto.map((i) => i.publicProductId));
-  if (conFoto.length === 0) return null;
+  // "Lo mas buscado" con un solo producto no es una lista: si no hay al menos dos, no se muestra.
+  if (conFoto.length < (source === "popular" ? 2 : 1)) return null;
 
   return (
     <section className="px-6 py-14" aria-labelledby={`destacados-${categorySlug}`}>

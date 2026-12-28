@@ -41,6 +41,28 @@ export function businessFaqs(): Faq[] {
   ];
 }
 
+/**
+ * Preguntas que cubren los DOS cursos de ALVA Academia. Los datos del curso de uñas salen de la
+ * coleccion `cursos` (como courseFaqs); del de pestañas solo se dice lo confirmado: inicia en enero
+ * de 2027, presencial y con cupos limitados.
+ */
+export async function academiaFaqs(): Promise<Faq[]> {
+  const [curso] = await getCollection("cursos");
+  const h = (label: string) => curso?.data.highlights.find((x) => x.label === label)?.value;
+  const duracion = h("Duración");
+  const unas = `el curso profesional de uñas${duracion ? ` (${duracion.charAt(0).toLowerCase()}${duracion.slice(1)})` : ""}`;
+  return [
+    {
+      question: "¿Qué cursos dicta ALVA Academia en Portoviejo?",
+      answer: `ALVA Academia, de ${siteConfig.name}, dicta dos cursos presenciales en Portoviejo: ${unas} y el curso de pestañas, que inicia en enero de 2027. Para inscribirte, escríbenos por WhatsApp.`,
+    },
+    {
+      question: "¿Hay curso de uñas y de pestañas en Portoviejo?",
+      answer: "Sí, los dos. El curso de uñas ya tiene grupos abiertos y el de pestañas inicia en enero de 2027, con cupos limitados y la misma modalidad presencial.",
+    },
+  ];
+}
+
 /** Preguntas del curso de uñas, con los datos de la coleccion `cursos` (misma fuente que la pagina /cursos). */
 export async function courseFaqs(): Promise<Faq[]> {
   const [curso] = await getCollection("cursos");

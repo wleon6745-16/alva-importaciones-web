@@ -9,6 +9,8 @@
 export const cursoPestanas = {
   path: "/curso-de-pestanas-portoviejo",
   name: "Curso de pestañas",
+  description:
+    "Curso de pestañas en Portoviejo con ALVA Academia (Alva Importaciones): inicia en enero de 2027, presencial y con cupos limitados.",
   reelUrl: "https://www.instagram.com/alvaimportaciones/reel/DhVMArbC9gy/",
   ctaMessage: "Hola, quisiera información sobre el curso de pestañas que inicia en enero",
 } as const;

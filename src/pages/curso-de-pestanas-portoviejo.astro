@@ -4,11 +4,14 @@ import SectionReveal from "../components/SectionReveal.astro";
 import WhatsAppCTA from "../components/WhatsAppCTA.astro";
 import FaqSection from "../components/FaqSection.astro";
 import { cursoPestanas } from "../lib/curso-pestanas";
-import { courseSchema, breadcrumbSchema } from "../lib/structured-data";
-import { businessFaqs, type Faq } from "../lib/faq";
+import { courseSchema, courseListSchema, breadcrumbSchema } from "../lib/structured-data";
+import CursoTabs from "../components/CursoTabs.astro";
+import VideoCard from "../components/VideoCard.astro";
+import { businessFaqs, academiaFaqs, type Faq } from "../lib/faq";
 import { siteConfig } from "../lib/site-config";
 
 const { name, path, ctaMessage, reelUrl } = cursoPestanas;
+const faqsAcademia = await academiaFaqs();
 
 const title = "Curso de pestañas en Portoviejo";
 const description =
@@ -80,8 +83,16 @@ const razones = [
   title={title}
   description={description}
   path={path}
-  structuredData={[courseSchema(name, description), breadcrumbs]}
+  structuredData={[
+    courseSchema(name, description),
+    courseListSchema([
+      { name: "Curso profesional de uñas", description: "Curso profesional de uñas de ALVA Academia en Portoviejo, presencial.", path: "/cursos" },
+      { name, description, path },
+    ]),
+    breadcrumbs,
+  ]}
 >
+  <CursoTabs active="pestanas" />
   <section class="hero-glow px-6 py-14 sm:py-20">
     <div class="mx-auto grid max-w-5xl items-center gap-10 lg:grid-cols-2">
       <div class="text-center lg:text-left">
@@ -172,21 +183,13 @@ const razones = [
 
   <SectionReveal as="section" class="px-6 py-14">
     <div class="mx-auto grid max-w-5xl gap-6 sm:grid-cols-2">
-      <a
+      <VideoCard
         href={reelUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="rounded-2xl border border-blush-100 bg-white shadow-sm flex flex-col p-7 transition hover:-translate-y-1 hover:shadow-lg"
-      >
-        <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary-800/10 text-primary-800" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
-        </span>
-        <p class="mt-4 font-display text-xl text-primary-900">Mira el anuncio del curso</p>
-        <p class="mt-2 flex-1 text-sm text-ink-muted">
-          Así presentamos el curso de pestañas de ALVA Academia en nuestro Instagram @alvaimportaciones.
-        </p>
-        <p class="mt-4 text-sm font-semibold text-primary-700">Ver el video →</p>
-      </a>
+        title="Mira el anuncio del curso"
+        text="Así presentamos el curso de pestañas de ALVA Academia en nuestro Instagram @alvaimportaciones."
+        cta="Ver el video"
+        poster="Curso de pestañas · Enero 2027"
+      />
       <a href="/cursos" class="rounded-2xl border border-blush-100 bg-white shadow-sm flex flex-col p-7 transition hover:-translate-y-1 hover:shadow-lg">
         <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-primary-800/10 text-primary-800" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5ZM6 12v5c3 2.5 9 2.5 12 0v-5" /></svg>
@@ -200,7 +203,7 @@ const razones = [
     </div>
   </SectionReveal>
 
-  <FaqSection items={[...faqs, ...businessFaqs()]} class="bg-blush-50" />
+  <FaqSection items={[...faqs, ...faqsAcademia, ...businessFaqs()]} class="bg-blush-50" />
 
   <SectionReveal as="section" class="px-6 py-14 text-center">
     <h2 class="font-display text-2xl text-primary-900">¿Lista para reservar tu cupo?</h2>

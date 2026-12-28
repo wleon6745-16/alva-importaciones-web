@@ -11,7 +11,7 @@ export const siteConfig = {
   // Titulo de la portada: marca + lo que vendemos + donde, en una sola linea (el nombre solo no dice nada).
   homeTitle: "Alva Importaciones (Alva Import) | Belleza y salón en Portoviejo",
   homeDescription:
-    "Alva Importaciones (Alva Import): muebles para salón de belleza, insumos de uñas, capilares y maquillaje, y curso de uñas en Portoviejo. Consulta por WhatsApp.",
+    "Alva Importaciones (Alva Import): muebles para salón de belleza, insumos de uñas, capilares y maquillaje, y cursos de uñas y de pestañas en Portoviejo. Consulta por WhatsApp.",
   description:
     "Muebles para salón de belleza (camillas, sillones de peluquería, butacas y mesas de trabajo) e insumos de uñas, capilares y maquillaje en Portoviejo, Manabí. Consulta precios y disponibilidad al instante por WhatsApp.",
   url: "https://alvaimportaciones.com", // dominio real, confirmado 2026-08-15

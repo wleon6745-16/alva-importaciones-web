@@ -246,6 +246,30 @@ export function articleSchema(options: {
   };
 }
 
+/**
+ * Los cursos de ALVA Academia como lista (ItemList de Course): le dice a buscadores y asistentes
+ * de IA que hay DOS cursos y donde esta cada uno.
+ */
+export function courseListSchema(courses: { name: string; description: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Cursos de ALVA Academia en Portoviejo",
+    itemListElement: courses.map((c, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      url: new URL(canonicalPath(c.path), siteConfig.url).toString(),
+      item: {
+        "@type": "Course",
+        name: c.name,
+        description: c.description,
+        url: new URL(canonicalPath(c.path), siteConfig.url).toString(),
+        provider: { "@type": "Organization", name: siteConfig.name, sameAs: siteConfig.url },
+      },
+    })),
+  };
+}
+
 export function breadcrumbSchema(items: { name: string; path: string }[]) {
   return {
     "@context": "https://schema.org",
