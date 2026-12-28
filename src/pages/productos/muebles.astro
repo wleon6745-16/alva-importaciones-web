@@ -1,7 +1,6 @@
 ---
 import { Image } from "astro:assets";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import SectionReveal from "../../components/SectionReveal.astro";
 import WhatsAppCTA from "../../components/WhatsAppCTA.astro";
 import { breadcrumbSchema } from "../../lib/structured-data";
 
@@ -259,7 +258,7 @@ const sections: { title: string; items: FurnitureItem[] }[] = [
 
   {
     sections.map((section) => (
-      <SectionReveal as="section" class="px-6 py-16">
+      <section class="px-6 py-16">
         <div class="mx-auto max-w-6xl">
           <h2 class="font-display text-3xl text-primary-900">{section.title}</h2>
           <div class="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -295,13 +294,13 @@ const sections: { title: string; items: FurnitureItem[] }[] = [
             ))}
           </div>
         </div>
-      </SectionReveal>
+      </section>
     ))
   }
 
-  <SectionReveal as="section" class="bg-blush-50 px-6 py-16 text-center">
+  <section class="bg-blush-50 px-6 py-16 text-center">
     <h2 class="font-display text-2xl text-primary-900">¿No encuentras lo que buscas?</h2>
     <p class="mt-3 text-ink-muted">Pregúntanos, seguimos ampliando el catálogo de muebles.</p>
     <WhatsAppCTA label="Consultar por WhatsApp" class="mt-6" />
-  </SectionReveal>
+  </section>
 </BaseLayout>

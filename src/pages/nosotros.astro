@@ -1,7 +1,6 @@
 ---
 import { Image } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import SectionReveal from "../components/SectionReveal.astro";
 import WhatsAppCTA from "../components/WhatsAppCTA.astro";
 import { siteConfig } from "../lib/site-config";
 import nailsImage from "../assets/products/unas/nails-2.jpg";
@@ -24,7 +23,7 @@ import nailsImage from "../assets/products/unas/nails-2.jpg";
     </div>
   </section>
 
-  <SectionReveal as="section" class="px-6 py-20">
+  <section class="px-6 py-20">
     <div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-2">
       <Image
         src={nailsImage}
@@ -47,9 +46,9 @@ import nailsImage from "../assets/products/unas/nails-2.jpg";
         <WhatsAppCTA label="Escríbenos" class="mt-8" />
       </div>
     </div>
-  </SectionReveal>
+  </section>
 
-  <SectionReveal as="section" class="bg-blush-50 px-6 py-16 text-center">
+  <section class="bg-blush-50 px-6 py-16 text-center">
     <a
       href={siteConfig.instagram}
       target="_blank"
@@ -58,5 +57,5 @@ import nailsImage from "../assets/products/unas/nails-2.jpg";
     >
       Síguenos en Instagram @alvaimportaciones →
     </a>
-  </SectionReveal>
+  </section>
 </BaseLayout>
