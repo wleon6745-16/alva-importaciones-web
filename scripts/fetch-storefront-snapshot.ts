@@ -91,11 +91,14 @@ async function main() {
 
   for (const category of categories) {
     try {
-      const [brandsData, productsData, highlightsData] = await Promise.all([
+      const [brandsData, productsData, highlightsData, recientesData] = await Promise.all([
         fetchJson<{ brands: PublicBrandSummary[] }>(`${base}/brands?category=${encodeURIComponent(category.slug)}`),
         fetchJson<ListProductsResult>(
           `${base}/products?category=${encodeURIComponent(category.slug)}&limit=${FIRST_PAGE_LIMIT}&page=1`
         ),
+        fetchJson<ListProductsResult>(
+          `${base}/products?category=${encodeURIComponent(category.slug)}&source=popular&limit=8`
+        ).catch(() => ({ items: [], page: 1, limit: 8, hasMore: false })),
         fetchJson<ListProductsResult>(
           `${base}/products?category=${encodeURIComponent(category.slug)}&source=channel&limit=8&page=1`
         ).catch(() => ({ items: [], page: 1, limit: 8, hasMore: false })),
@@ -109,7 +112,10 @@ async function main() {
         brands: brandsData.brands.map((b) => ({ name: b.name })),
         firstPage: productsData.items,
         firstPageHasMore: productsData.hasMore,
+        // Lo mas buscado de la categoria (visitantes reales, en sucursal); puede venir vacio.
         highlights: highlightsData.items,
+        // Ultimas fotos del canal de Telegram, para las pestanas del inicio.
+        recientes: recientesData.items,
         fetchedAt,
       };
 

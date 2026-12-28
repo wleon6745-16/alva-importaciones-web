@@ -5,14 +5,16 @@ import { whatsappLink } from "../lib/site-config";
 import { productInquiryMessage } from "../lib/whatsapp-context";
 import { useShowPrices } from "../lib/use-price-visibility";
 
-// Destacados de cada categoria: los productos cuya foto es un anuncio del
-// canal de Telegram de ALVA. Son piezas hechas para vender -- con color,
-// composicion y texto --, asi que van arriba, en grande; el catalogo completo
-// sigue mas abajo.
+// Destacados de una categoria (o de toda la tienda, con `mixed`).
 //
-// Igual que "Productos nuevos": el HTML trae los del momento del build y el
-// navegador los refresca al cargar, para que un anuncio nuevo aparezca sin
-// recompilar el sitio.
+// source="popular" (por defecto): "Lo mas buscado", calculado por Omviqa con la
+// actividad real de los visitantes y solo con lo que esta en sucursal. Si no hay
+// suficiente actividad la lista llega corta o vacia y la seccion no se muestra:
+// no se rellena con otra cosa.
+// source="channel": las ultimas fotos del canal de Telegram, que son novedades
+// y se rotulan como tales -- nunca como "lo mas buscado".
+//
+// El HTML trae los del momento del build y el navegador los refresca al cargar.
 
 export interface HighlightProduct {
   publicProductId: string;
@@ -21,6 +23,9 @@ export interface HighlightProduct {
   brand: string | null;
   publicPrice: number | null;
   imageUrl: string | null;
+  code?: string | null;
+  /** Con `mixed`, cada producto enlaza a SU categoria. */
+  category?: { slug: string; label: string } | null;
 }
 
 interface Props {
@@ -29,6 +34,9 @@ interface Props {
   categoryLabel: string;
   initialItems: HighlightProduct[];
   limit?: number;
+  source?: "popular" | "channel";
+  /** Todas las categorias mezcladas (el inicio): no se filtra por categoria. */
+  mixed?: boolean;
 }
 
 function precio(p: number | null): string {
@@ -36,14 +44,15 @@ function precio(p: number | null): string {
   return `$${Number.isInteger(p) ? p : p.toFixed(2)}`;
 }
 
-export default function CategoryHighlights({ apiBaseUrl, categorySlug, categoryLabel, initialItems, limit = 8 }: Props) {
+export default function CategoryHighlights({ apiBaseUrl, categorySlug, categoryLabel, initialItems, limit = 8, source = "popular", mixed = false }: Props) {
   const [items, setItems] = useState<HighlightProduct[]>(initialItems);
   const showPrices = useShowPrices(apiBaseUrl);
 
   useEffect(() => {
     if (!apiBaseUrl) return;
     const controller = new AbortController();
-    const params = new URLSearchParams({ category: categorySlug, source: "channel", limit: String(limit) });
+    const params = new URLSearchParams({ source, limit: String(limit) });
+    if (!mixed) params.set("category", categorySlug);
     fetch(`${apiBaseUrl}/products?${params.toString()}`, { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: { items?: HighlightProduct[] } | null) => {
@@ -59,7 +68,7 @@ export default function CategoryHighlights({ apiBaseUrl, categorySlug, categoryL
       })
       .catch(() => undefined);
     return () => controller.abort();
-  }, [apiBaseUrl, categorySlug, limit]);
+  }, [apiBaseUrl, categorySlug, limit, source, mixed]);
 
   const conFoto = items.filter((i) => i.imageUrl);
   const enSucursal = useBranchAvailability(apiBaseUrl, conFoto.map((i) => i.publicProductId));
@@ -68,13 +77,19 @@ export default function CategoryHighlights({ apiBaseUrl, categorySlug, categoryL
   return (
     <section className="px-6 py-14" aria-labelledby={`destacados-${categorySlug}`}>
       <div className="mx-auto max-w-6xl">
-        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-primary-700">Destacados</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.3em] text-primary-700">
+          {source === "popular" ? "Lo más buscado" : "Novedades"}
+        </p>
         <h2 id={`destacados-${categorySlug}`} className="mt-2 font-display text-3xl text-primary-900">
-          Lo más buscado en {categoryLabel}
+          {source === "popular"
+            ? mixed
+              ? "Lo que más buscan nuestros clientes"
+              : `Lo más buscado en ${categoryLabel}`
+            : `Novedades en ${categoryLabel}`}
         </h2>
         <ul className="mt-8 grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-4">
           {conFoto.map((item) => {
-            const detailHref = `/productos/${categorySlug}/p/${item.publicProductId}/${item.slug}`;
+            const detailHref = `/productos/${item.category?.slug ?? categorySlug}/p/${item.publicProductId}/${item.slug}`;
             const disponible = enSucursal.has(item.publicProductId);
             return (
               <li key={item.publicProductId} className="glass-card group flex flex-col overflow-hidden rounded-2xl shadow-md">

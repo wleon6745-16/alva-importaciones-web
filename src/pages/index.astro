@@ -10,6 +10,8 @@ import TrustSection from "../components/TrustSection.astro";
 import FeatureStrip, { type FeatureItem } from "../components/FeatureStrip.astro";
 import OmviqaHome from "../components/OmviqaHome.astro";
 import HomeCuratedByCategory from "../components/HomeCuratedByCategory.tsx";
+import CategoryHighlights from "../components/CategoryHighlights.tsx";
+import { getPopularProducts } from "../lib/storefront-popular";
 import { siteConfig } from "../lib/site-config";
 import { websiteSchema, localBusinessSchemas } from "../lib/structured-data";
 import FaqSection from "../components/FaqSection.astro";
@@ -63,7 +65,7 @@ const curatedCategories = curatedEntries
   .map((entry) => ({
     slug: entry.data.categorySlug,
     label: entry.data.categoryLabel,
-    items: (entry.data.highlights ?? [])
+    items: (entry.data.recientes ?? entry.data.highlights ?? [])
       .filter((item) => item.imageUrl)
       .slice(0, 8)
       .map(({ publicProductId, code, name, slug, brand, publicPrice, imageUrl }) => ({
@@ -77,6 +79,21 @@ const curatedCategories = curatedEntries
       })),
   }))
   .filter((category) => category.items.length > 0);
+
+// Lo mas buscado en toda la tienda, mezclando categorias, medido con visitantes reales
+// (ver src/lib/storefront-popular.ts). Vacio = la seccion no se muestra, no se rellena.
+const popularHome = omviqaHome
+  ? []
+  : (await getPopularProducts(8)).map(({ publicProductId, code, name, slug, brand, publicPrice, imageUrl, category }) => ({
+      publicProductId,
+      code,
+      name,
+      slug,
+      brand,
+      publicPrice,
+      imageUrl,
+      category,
+    }));
 
 // Teaser del curso: misma fuente que /cursos (Omviqa editorial, con la
 // coleccion local como respaldo) para que nunca diga un precio o duracion
@@ -223,6 +240,19 @@ const cursoImageUrl = curso && omviqaCourses ? editorialAssetUrl(curso, omviqaCo
   <section class="bg-primary-900 px-6 py-10">
     <FeatureStrip items={businessStrengths} variant="dark" class="mx-auto max-w-6xl" />
   </section>
+
+  {popularHome.length > 0 && (
+    <SectionReveal as="div" class="bg-white">
+      <CategoryHighlights
+        client:visible
+        apiBaseUrl={storefrontBaseUrl() ?? ""}
+        categorySlug="inicio"
+        categoryLabel="ALVA"
+        initialItems={popularHome}
+        mixed
+      />
+    </SectionReveal>
+  )}
 
   <SectionReveal as="div" class="bg-blush-50">
     {curatedCategories.length > 0 && (

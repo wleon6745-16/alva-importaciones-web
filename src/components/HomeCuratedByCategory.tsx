@@ -54,6 +54,7 @@ export default function HomeCuratedByCategory({ apiBaseUrl, categories }: Props)
           categorySlug={current.slug}
           categoryLabel={current.label}
           initialItems={current.items}
+          source="channel"
         />
         <div className="hc-more">
           <a href={`/productos/${current.slug}`} className="hc-more-link">

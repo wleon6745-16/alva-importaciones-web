@@ -106,8 +106,10 @@ const storefrontCatalog = defineCollection({
     firstPage: z.array(storefrontProduct),
     firstPageTotal: z.number().optional(),
     firstPageHasMore: z.boolean().optional(),
-    /** Productos con foto del canal de Telegram, para los destacados. */
+    /** Lo mas buscado de la categoria, medido con visitantes reales (puede estar vacio). */
     highlights: z.array(storefrontProduct).optional(),
+    /** Ultimas fotos del canal de Telegram, para las pestanas del inicio. */
+    recientes: z.array(storefrontProduct).optional(),
     fetchedAt: z.string(),
   }),
 });
