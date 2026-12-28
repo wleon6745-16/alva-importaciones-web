@@ -6,7 +6,6 @@ interface Props {
   message?: string;
   number?: string;
   variant?: "solid" | "outline";
-  pulse?: boolean;
   class?: string;
 }
 
@@ -15,7 +14,6 @@ const {
   message,
   number,
   variant = "solid",
-  pulse = false,
   class: className = "",
 } = Astro.props;
 
@@ -33,7 +31,7 @@ const variants = {
   target="_blank"
   rel="noopener noreferrer"
   data-advisor-notify
-  class={`${base} ${variants[variant]} ${pulse ? "cta-pulse" : ""} ${className}`}
+  class={`${base} ${variants[variant]} ${className}`}
 >
   <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
     <path
